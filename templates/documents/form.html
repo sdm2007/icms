@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Upload Document{% endblock %}
+{% block content %}
+<h3 class="mb-3">Upload Document</h3>
+<div class="card p-4" style="max-width:600px;">
+<form method="POST" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+        <label class="form-label">Title</label>
+        <input type="text" name="title" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Category</label>
+        <input type="text" name="category" class="form-control" placeholder="e.g. HR Policy, Contract, Report">
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Minimum Access Role</label>
+        <select name="access_role" class="form-select">
+            {% for r in roles %}
+            <option value="{{ r }}">{{ role_labels.get(r, r) if role_labels else r }}</option>
+            {% endfor %}
+        </select>
+        <div class="form-text">Only users with this role or higher can view/download the document.</div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">File</label>
+        <input type="file" name="file" class="form-control">
+    </div>
+    <button type="submit" class="btn btn-primary">Upload</button>
+    <a href="{{ url_for('documents.list_documents') }}" class="btn btn-outline-secondary">Cancel</a>
+</form>
+</div>
+{% endblock %}

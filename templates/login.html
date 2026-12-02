@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block guest_content %}
+<div class="login-wrapper">
+    <div class="login-card">
+        <div class="text-center mb-4">
+            <i class="bi bi-diagram-3-fill" style="font-size:2.5rem;color:var(--icms-primary);"></i>
+            <h3 class="mt-2 mb-0">ICMS</h3>
+            <div class="text-muted small">Integrated Company Management System</div>
+        </div>
+        <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input type="text" name="username" class="form-control" required autofocus>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Sign In</button>
+        </form>
+        <div class="text-center small text-muted mt-3">
+            Run <code>python seed.py</code> for demo accounts (password: <code>password123</code>)
+        </div>
+    </div>
+</div>
+{% endblock %}

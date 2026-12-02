@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Sales Performance{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3><i class="bi bi-bar-chart"></i> Sales Performance</h3>
+    {% if current_user.has_role('sales_manager') %}
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('sales.new_target') }}" class="btn btn-outline-primary btn-sm">Set Target</a>
+        <a href="{{ url_for('sales.new_commission') }}" class="btn btn-primary btn-sm">Record Commission</a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card p-3 mb-3">
+    <h6>Targets vs Achieved</h6>
+    <table class="table table-sm mb-0">
+        <thead><tr><th>Salesperson</th><th>Period</th><th>Target</th><th>Achieved</th><th>Attainment</th></tr></thead>
+        <tbody>
+        {% for t in targets %}
+            <tr>
+                <td>{{ t.salesperson }}</td>
+                <td>{{ t.period }}</td>
+                <td>${{ "{:,.2f}".format(t.target_amount) }}</td>
+                <td>${{ "{:,.2f}".format(t.achieved_amount) }}</td>
+                <td>
+                    <span class="badge bg-{{ 'success' if t.attainment_pct >= 100 else 'warning text-dark' if t.attainment_pct >= 60 else 'danger' }}">{{ t.attainment_pct }}%</span>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5" class="text-center text-muted py-3">No targets set.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card p-3">
+    <h6>Commissions</h6>
+    <table class="table table-sm mb-0">
+        <thead><tr><th>Salesperson</th><th>Period</th><th>Sale Amount</th><th>Rate</th><th>Commission</th></tr></thead>
+        <tbody>
+        {% for c in commissions %}
+            <tr>
+                <td>{{ c.salesperson }}</td>
+                <td>{{ c.period }}</td>
+                <td>${{ "{:,.2f}".format(c.sale_amount) }}</td>
+                <td>{{ (c.commission_rate * 100)|round(1) }}%</td>
+                <td>${{ "{:,.2f}".format(c.commission_amount) }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5" class="text-center text-muted py-3">No commissions recorded.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

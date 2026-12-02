@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ risk.title }}{% endblock %}
+{% block content %}
+<h3 class="mb-1">{{ risk.title }}</h3>
+<div class="text-muted mb-3">{{ risk.category }} &middot; Owner: {{ risk.owner }}</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h6>Details</h6>
+            <p>{{ risk.description or 'No description provided.' }}</p>
+            <p class="mb-1">Likelihood: <span class="badge bg-secondary">{{ risk.likelihood }}</span></p>
+            <p class="mb-1">Impact: <span class="badge bg-secondary">{{ risk.impact }}</span></p>
+            <p class="mb-3">Risk Score: <span class="badge bg-{{ 'danger' if risk.risk_score >= 6 else 'warning text-dark' }}">{{ risk.risk_score }}</span></p>
+            <form method="POST" action="{{ url_for('risk.update_status', risk_id=risk.id) }}" class="d-flex gap-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="status" class="form-select form-select-sm" style="width:auto;">
+                    {% for s in ['open','mitigated','closed'] %}
+                    <option value="{{ s }}" {% if risk.status == s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+                <button class="btn btn-sm btn-primary">Update Status</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h6>Related Incidents</h6>
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Title</th><th>Reported</th><th>Status</th></tr></thead>
+                <tbody>
+                {% for i in risk.incidents %}
+                    <tr><td>{{ i.title }}</td><td>{{ i.date_reported.strftime('%Y-%m-%d') }}</td><td>{{ i.status }}</td></tr>
+                {% else %}
+                    <tr><td colspan="3" class="text-center text-muted py-3">No related incidents.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

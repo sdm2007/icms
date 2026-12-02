@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Request Leave{% endblock %}
+{% block content %}
+<h3 class="mb-3">Request Leave</h3>
+<div class="card p-4" style="max-width:600px;">
+<form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if not current_emp %}
+    <div class="mb-3">
+        <label class="form-label">Employee</label>
+        <select name="employee_id" class="form-select" required>
+            <option value="">-- Select employee --</option>
+            {% for e in employees %}
+            <option value="{{ e.id }}">{{ e.full_name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    {% endif %}
+    <div class="mb-3">
+        <label class="form-label">Leave Type</label>
+        <select name="leave_type" class="form-select">
+            <option value="vacation">Vacation</option>
+            <option value="sick">Sick</option>
+            <option value="personal">Personal</option>
+            <option value="other">Other</option>
+        </select>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <label class="form-label">Start Date</label>
+            <input type="date" name="start_date" class="form-control" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">End Date</label>
+            <input type="date" name="end_date" class="form-control" required>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Reason</label>
+        <textarea name="reason" class="form-control" rows="3"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Submit Request</button>
+    <a href="{{ url_for('attendance.leave_list') }}" class="btn btn-outline-secondary">Cancel</a>
+</form>
+</div>
+{% endblock %}

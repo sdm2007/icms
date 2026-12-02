@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Report Incident{% endblock %}
+{% block content %}
+<h3 class="mb-3">Report an Incident</h3>
+<div class="card p-4" style="max-width:600px;">
+<form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+        <label class="form-label">Title</label>
+        <input type="text" name="title" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Description</label>
+        <textarea name="description" class="form-control" rows="3"></textarea>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Related Risk (optional)</label>
+        <select name="risk_id" class="form-select">
+            <option value="">-- None --</option>
+            {% for r in risks %}
+            <option value="{{ r.id }}">{{ r.title }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Submit</button>
+    <a href="{{ url_for('risk.incident_list') }}" class="btn btn-outline-secondary">Cancel</a>
+</form>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Sales Pipeline{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3><i class="bi bi-graph-up-arrow"></i> Sales Pipeline</h3>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('sales.performance') }}" class="btn btn-outline-secondary btn-sm">Performance & Commissions</a>
+        <a href="{{ url_for('sales.new_lead') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Add Lead</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    {% for stage in stages %}
+    <div class="col">
+        <div class="kanban-column">
+            <h6 class="text-uppercase text-muted small mb-3">{{ stage }} <span class="badge bg-secondary">{{ grouped[stage]|length }}</span></h6>
+            {% for lead in grouped[stage] %}
+            <div class="card p-2 mb-2">
+                <div class="fw-semibold">{{ lead.name }}</div>
+                <div class="small text-muted">{{ lead.company or '-' }}</div>
+                <div class="small">${{ "{:,.0f}".format(lead.value) }} &middot; {{ lead.owner }}</div>
+                <form method="POST" action="{{ url_for('sales.update_lead_stage', lead_id=lead.id) }}" class="mt-2 d-flex gap-1">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <select name="stage" class="form-select form-select-sm">
+                        {% for s in stages %}
+                        <option value="{{ s }}" {% if lead.stage == s %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn btn-sm btn-outline-primary">Move</button>
+                </form>
+            </div>
+            {% else %}
+            <div class="text-muted small text-center py-3">No leads</div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

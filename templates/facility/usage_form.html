@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Log Facility Usage{% endblock %}
+{% block content %}
+<h3 class="mb-3">Log Facility Usage</h3>
+<div class="card p-4" style="max-width:600px;">
+<form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+        <label class="form-label">Space Name</label>
+        <input type="text" name="space_name" class="form-control" required placeholder="e.g. Conference Room A">
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Used By</label>
+        <input type="text" name="used_by" class="form-control">
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <label class="form-label">Date</label>
+            <input type="date" name="usage_date" class="form-control">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Hours Used</label>
+            <input type="number" step="0.5" name="hours_used" class="form-control">
+        </div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Notes</label>
+        <textarea name="notes" class="form-control" rows="2"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a href="{{ url_for('facility.usage_analytics') }}" class="btn btn-outline-secondary">Cancel</a>
+</form>
+</div>
+{% endblock %}

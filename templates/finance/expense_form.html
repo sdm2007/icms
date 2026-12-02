@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Record Expense{% endblock %}
+{% block content %}
+<h3 class="mb-3">Record Expense</h3>
+<div class="card p-4" style="max-width:600px;">
+<form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+        <label class="form-label">Budget (optional)</label>
+        <select name="budget_id" class="form-select">
+            <option value="">-- No linked budget --</option>
+            {% for b in budgets %}
+            <option value="{{ b.id }}">{{ b.department }} ({{ b.period }})</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Department</label>
+        <input type="text" name="department" class="form-control" required>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <label class="form-label">Category</label>
+            <input type="text" name="category" class="form-control" placeholder="e.g. Travel, Software">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Amount ($)</label>
+            <input type="number" step="0.01" name="amount" class="form-control" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Date</label>
+            <input type="date" name="date" class="form-control">
+        </div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Description</label>
+        <textarea name="description" class="form-control" rows="2"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Save Expense</button>
+    <a href="{{ url_for('finance.expense_list') }}" class="btn btn-outline-secondary">Cancel</a>
+</form>
+</div>
+{% endblock %}

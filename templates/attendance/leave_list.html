@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Leave Requests{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3><i class="bi bi-calendar-check"></i> Leave Requests</h3>
+    <a href="{{ url_for('attendance.leave_new') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Request Leave</a>
+</div>
+<div class="card">
+    <div class="table-responsive">
+    <table class="table table-hover mb-0">
+        <thead class="table-light"><tr><th>Employee</th><th>Type</th><th>From</th><th>To</th><th>Reason</th><th>Status</th>{% if current_user.has_role('hr_manager') %}<th></th>{% endif %}</tr></thead>
+        <tbody>
+        {% for r in requests %}
+            <tr>
+                <td>{{ r.employee.full_name }}</td>
+                <td>{{ r.leave_type }}</td>
+                <td>{{ r.start_date }}</td>
+                <td>{{ r.end_date }}</td>
+                <td>{{ r.reason }}</td>
+                <td><span class="badge bg-{{ 'success' if r.status == 'approved' else 'danger' if r.status == 'rejected' else 'warning text-dark' }}">{{ r.status }}</span></td>
+                {% if current_user.has_role('hr_manager') %}
+                <td class="text-end">
+                    {% if r.status == 'pending' %}
+                    <form method="POST" action="{{ url_for('attendance.leave_action', leave_id=r.id, action='approve') }}" class="d-inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn btn-sm btn-success">Approve</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('attendance.leave_action', leave_id=r.id, action='reject') }}" class="d-inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn btn-sm btn-outline-danger">Reject</button>
+                    </form>
+                    {% endif %}
+                </td>
+                {% endif %}
+            </tr>
+        {% else %}
+            <tr><td colspan="7" class="text-center text-muted py-4">No leave requests.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% endblock %}

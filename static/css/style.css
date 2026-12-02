@@ -1,0 +1,93 @@
+:root {
+    --icms-primary: #2f3e6e;
+    --icms-accent: #4c6ef5;
+}
+
+body {
+    background-color: #f4f6fb;
+    font-family: "Segoe UI", Roboto, -apple-system, sans-serif;
+}
+
+.sidebar {
+    width: 250px;
+    min-height: 100vh;
+    background: linear-gradient(180deg, var(--icms-primary), #1f2b52);
+    color: #fff;
+    position: sticky;
+    top: 0;
+}
+
+.sidebar .brand {
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.85);
+    border-radius: 8px;
+    padding: 0.55rem 0.8rem;
+}
+
+.sidebar .nav-link:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+
+.sidebar .nav-link.active,
+.sidebar .nav-link:active {
+    background: var(--icms-accent);
+    color: #fff;
+}
+
+.content {
+    max-width: 1400px;
+}
+
+.card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(20, 30, 60, 0.06);
+}
+
+.stat-card {
+    border-radius: 12px;
+    padding: 1.25rem;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(20, 30, 60, 0.06);
+}
+
+.stat-card .stat-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--icms-primary);
+}
+
+.badge-priority-high, .badge-priority-urgent { background-color: #dc3545 !important; }
+.badge-priority-medium { background-color: #fd7e14 !important; }
+.badge-priority-low { background-color: #6c757d !important; }
+
+.kanban-column {
+    background: #fff;
+    border-radius: 12px;
+    padding: 0.75rem;
+    min-height: 200px;
+}
+
+.login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--icms-primary), #4c6ef5);
+}
+
+.login-card {
+    width: 100%;
+    max-width: 400px;
+    background: #fff;
+    border-radius: 16px;
+    padding: 2.5rem;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}

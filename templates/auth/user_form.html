@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if user else 'New' }} User{% endblock %}
+{% block content %}
+<h3 class="mb-3">{{ 'Edit User' if user else 'New User' }}</h3>
+<div class="card p-4" style="max-width:600px;">
+<form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+        <label class="form-label">Full Name</label>
+        <input type="text" name="full_name" class="form-control" required value="{{ user.full_name if user else '' }}">
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Username</label>
+        <input type="text" name="username" class="form-control" required value="{{ user.username if user else '' }}">
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control" required value="{{ user.email if user else '' }}">
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Role</label>
+        <select name="role" class="form-select">
+            {% for r in roles %}
+            <option value="{{ r }}" {% if user and user.role == r %}selected{% endif %}>{{ role_labels.get(r, r) }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">{{ 'New Password (leave blank to keep current)' if user else 'Password' }}</label>
+        <input type="password" name="password" class="form-control" {{ 'required' if not user else '' }}>
+    </div>
+    {% if user %}
+    <div class="form-check mb-3">
+        <input type="checkbox" name="is_active_user" class="form-check-input" id="activeCheck" {% if user.is_active_user %}checked{% endif %}>
+        <label class="form-check-label" for="activeCheck">Account Active</label>
+    </div>
+    {% endif %}
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a href="{{ url_for('auth.user_list') }}" class="btn btn-outline-secondary">Cancel</a>
+</form>
+</div>
+{% endblock %}

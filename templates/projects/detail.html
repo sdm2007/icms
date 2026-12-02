@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h3 class="mb-0">{{ project.name }}</h3>
+        <div class="text-muted">Manager: {{ project.manager }} &middot; {{ project.start_date }} → {{ project.end_date or 'TBD' }}</div>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+        <span class="badge bg-{{ 'success' if project.status == 'completed' else 'secondary' if project.status == 'on_hold' else 'primary' }}">{{ project.status.replace('_',' ') }}</span>
+        {% if current_user.has_role('project_manager') %}
+        <a href="{{ url_for('projects.edit_project', project_id=project.id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card p-3 mb-3">
+    <p class="mb-2">{{ project.description or 'No description provided.' }}</p>
+    <div class="progress mb-1" style="height: 10px;">
+        <div class="progress-bar bg-success" style="width: {{ project.progress_pct }}%;"></div>
+    </div>
+    <div class="small text-muted">{{ project.progress_pct }}% complete</div>
+</div>
+
+{% if gantt_items %}
+<div class="card p-3 mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="mb-0">Gantt Timeline</h6>
+        <span class="small text-muted">{{ timeline_start }} &rarr; {{ timeline_end }}</span>
+    </div>
+    <div class="d-flex flex-column gap-2">
+        {% for item in gantt_items %}
+        <div class="row align-items-center g-2">
+            <div class="col-md-4 text-truncate small fw-medium" title="{{ item.task.name }}">
+                {{ item.task.name }}
+                <span class="text-muted">({{ item.task.due_date or 'TBD' }})</span>
+            </div>
+            <div class="col-md-8">
+                <div class="position-relative bg-light border rounded" style="height: 22px;">
+                    <div class="position-absolute top-0 bottom-0 rounded {{ 'bg-success' if item.task.status == 'done' else 'bg-primary' if item.task.status == 'in_progress' else 'bg-secondary' }}"
+                         style="left: {{ item.offset_pct }}%; width: {{ item.width_pct }}%; opacity: 0.85;"
+                         title="{{ item.task.name }}: {{ item.start }} to {{ item.end }} ({{ item.task.status.replace('_', ' ') }})">
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h5 class="mb-0">Tasks</h5>
+    <a href="{{ url_for('projects.new_task', project_id=project.id) }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> Add Task</a>
+</div>
+
+{% for t in project.tasks|sort(attribute='due_date') %}
+<div class="card p-3 mb-2">
+    <div class="d-flex justify-content-between align-items-start">
+        <div>
+            <div class="fw-semibold">{{ t.name }} <span class="badge badge-priority-{{ t.priority }}">{{ t.priority }}</span></div>
+            <div class="small text-muted">{{ t.description }}</div>
+            <div class="small text-muted">Assigned to: {{ t.assigned_to or 'Unassigned' }} &middot; Due: {{ t.due_date or 'No due date' }}</div>
+        </div>
+        <form method="POST" action="{{ url_for('projects.update_task_status', task_id=t.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                {% for s in ['todo','in_progress','done'] %}
+                <option value="{{ s }}" {% if t.status == s %}selected{% endif %}>{{ s.replace('_',' ') }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+    <div class="mt-2">
+        <details>
+            <summary class="small text-muted" style="cursor:pointer;">{{ t.comments|length }} comment(s)</summary>
+            <div class="mt-2">
+            {% for c in t.comments %}
+                <div class="small mb-1"><strong>{{ c.author }}:</strong> {{ c.body }}</div>
+            {% endfor %}
+            <form method="POST" action="{{ url_for('projects.add_comment', task_id=t.id) }}" class="d-flex gap-2 mt-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="text" name="body" class="form-control form-control-sm" placeholder="Add a comment...">
+                <button class="btn btn-sm btn-outline-primary">Post</button>
+            </form>
+            </div>
+        </details>
+    </div>
+</div>
+{% else %}
+<div class="card p-4 text-center text-muted">No tasks yet.</div>
+{% endfor %}
+
+<div class="card p-3 mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="mb-0">Shared Files</h6>
+    </div>
+    <form method="POST" action="{{ url_for('projects.upload_file', project_id=project.id) }}" enctype="multipart/form-data" class="row g-2 align-items-end mb-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="col-md-5">
+            <label class="form-label small mb-1">File</label>
+            <input type="file" name="file" class="form-control form-control-sm" required>
+        </div>
+        <div class="col-md-5">
+            <label class="form-label small mb-1">Task (optional)</label>
+            <select name="task_id" class="form-select form-select-sm">
+                <option value="">Project-wide</option>
+                {% for t in project.tasks %}
+                <option value="{{ t.id }}">{{ t.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-sm btn-primary w-100">Upload</button>
+        </div>
+    </form>
+    <table class="table table-sm mb-0">
+        <thead><tr><th>File</th><th>Task</th><th>Uploaded By</th><th>Date</th><th></th></tr></thead>
+        <tbody>
+        {% for f in project.files|sort(attribute='uploaded_at', reverse=True) %}
+            <tr>
+                <td><a href="{{ url_for('projects.download_file', file_id=f.id) }}">{{ f.original_filename }}</a></td>
+                <td class="small text-muted">{{ f.task.name if f.task else 'Project-wide' }}</td>
+                <td class="small">{{ f.uploaded_by }}</td>
+                <td class="small text-muted">{{ f.uploaded_at.strftime('%Y-%m-%d') }}</td>
+                <td class="text-end">
+                    {% if current_user.has_role('project_manager') or current_user.full_name == f.uploaded_by %}
+                    <form method="POST" action="{{ url_for('projects.delete_file', file_id=f.id) }}" class="d-inline" onsubmit="return confirm('Remove this file?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn btn-sm btn-outline-danger py-0">Delete</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5" class="text-center text-muted py-3">No files shared yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

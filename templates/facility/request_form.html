@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}New Maintenance Request{% endblock %}
+{% block content %}
+<h3 class="mb-3">New Maintenance Request</h3>
+<div class="card p-4" style="max-width:600px;">
+<form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+        <label class="form-label">Facility Area</label>
+        <input type="text" name="facility_area" class="form-control" required placeholder="e.g. 3rd Floor Restroom">
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Description</label>
+        <textarea name="description" class="form-control" rows="3" required></textarea>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Priority</label>
+        <select name="priority" class="form-select">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+            <option value="urgent">Urgent</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Submit Request</button>
+    <a href="{{ url_for('facility.list_requests') }}" class="btn btn-outline-secondary">Cancel</a>
+</form>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Financial Reports{% endblock %}
+{% block content %}
+<h3 class="mb-3"><i class="bi bi-file-earmark-bar-graph"></i> Financial Health Report</h3>
+<div class="card p-3">
+    <h6>By Department</h6>
+    <table class="table table-sm mb-0">
+        <thead><tr><th>Department</th><th>Allocated</th><th>Spent</th><th>Remaining</th><th>Utilization</th></tr></thead>
+        <tbody>
+        {% for dept, data in by_department.items() %}
+            {% set remaining = data.allocated - data.spent %}
+            {% set pct = (data.spent / data.allocated * 100) if data.allocated else 0 %}
+            <tr>
+                <td>{{ dept }}</td>
+                <td>${{ "{:,.2f}".format(data.allocated) }}</td>
+                <td>${{ "{:,.2f}".format(data.spent) }}</td>
+                <td class="{{ 'text-danger' if remaining < 0 else '' }}">${{ "{:,.2f}".format(remaining) }}</td>
+                <td style="min-width:150px;">
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar {% if pct > 90 %}bg-danger{% elif pct > 70 %}bg-warning{% else %}bg-success{% endif %}" style="width: {{ pct }}%;"></div>
+                    </div>
+                    <span class="small text-muted">{{ pct|round(1) }}%</span>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5" class="text-center text-muted py-4">No budget data available.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

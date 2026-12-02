@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if project else 'New' }} Project{% endblock %}
+{% block content %}
+<h3 class="mb-3">{{ 'Edit Project' if project else 'New Project' }}</h3>
+<div class="card p-4" style="max-width:700px;">
+<form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+        <label class="form-label">Project Name</label>
+        <input type="text" name="name" class="form-control" required value="{{ project.name if project else '' }}">
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Description</label>
+        <textarea name="description" class="form-control" rows="3">{{ project.description if project else '' }}</textarea>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <label class="form-label">Manager</label>
+            <input type="text" name="manager" class="form-control" value="{{ project.manager if project else current_user.full_name }}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select">
+                {% for s in ['planning','in_progress','on_hold','completed','cancelled'] %}
+                <option value="{{ s }}" {% if project and project.status == s %}selected{% endif %}>{{ s.replace('_',' ')|title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Start Date</label>
+            <input type="date" name="start_date" class="form-control" value="{{ project.start_date if project else '' }}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">End Date</label>
+            <input type="date" name="end_date" class="form-control" value="{{ project.end_date if project else '' }}">
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Save Project</button>
+    <a href="{{ url_for('projects.list_projects') }}" class="btn btn-outline-secondary">Cancel</a>
+</form>
+</div>
+{% endblock %}

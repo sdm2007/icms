@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if employee else 'New' }} Employee{% endblock %}
+{% block content %}
+<h3 class="mb-3">{{ 'Edit Employee' if employee else 'New Employee' }}</h3>
+<div class="card p-4" style="max-width:700px;">
+<form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label">First Name</label>
+            <input type="text" name="first_name" class="form-control" required value="{{ employee.first_name if employee else '' }}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Last Name</label>
+            <input type="text" name="last_name" class="form-control" required value="{{ employee.last_name if employee else '' }}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control" required value="{{ employee.email if employee else '' }}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Phone</label>
+            <input type="text" name="phone" class="form-control" value="{{ employee.phone if employee else '' }}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Department</label>
+            <input type="text" name="department" class="form-control" value="{{ employee.department if employee else '' }}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Position</label>
+            <input type="text" name="position" class="form-control" value="{{ employee.position if employee else '' }}">
+        </div>
+        {% if not employee %}
+        <div class="col-md-6">
+            <label class="form-label">Date Joined</label>
+            <input type="date" name="date_joined" class="form-control">
+        </div>
+        {% endif %}
+        <div class="col-md-6">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select">
+                {% for s in ['active', 'on_leave', 'terminated'] %}
+                <option value="{{ s }}" {% if employee and employee.status == s %}selected{% endif %}>{{ s.replace('_',' ')|title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Linked User Account</label>
+            <select name="user_id" class="form-select">
+                <option value="">-- Not linked --</option>
+                {% for u in users %}
+                <option value="{{ u.id }}" {% if employee and employee.user_id == u.id %}selected{% endif %}>{{ u.username }} ({{ u.full_name }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-12">
+            <label class="form-label">Skills</label>
+            <textarea name="skills" class="form-control" rows="2">{{ employee.skills if employee else '' }}</textarea>
+        </div>
+    </div>
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a href="{{ url_for('employees.list_employees') }}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+</div>
+{% endblock %}
